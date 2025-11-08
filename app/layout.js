@@ -8,7 +8,7 @@ import "./globals.css"
 export const metadata = {
   title: "Draftly - AI-Powered Email Management",
   description: "Manage your Gmail with AI-powered reply generation and smart drafts",
-  generator: "v0.app",
+  generator: "upashana",
 }
 
 export default function RootLayout({ children }) {
