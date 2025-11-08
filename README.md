@@ -71,6 +71,14 @@ GMAIL_API_BASE=https://www.googleapis.com/gmail/v1
 4. Enable **Gmail API** in the **Library** section.
 5. Copy your **Client ID** and **Client Secret** into `.env.local`.
 
+# DOCKER Setup
+Build and start the services:
+docker-compose build
+docker-compose up -d
+
+# Check logs if needed:
+docker-compose logs -f nextjs
+
 ---
 
 ## 🧠 Core Functionality
@@ -121,16 +129,3 @@ Pull requests and suggestions are welcome!
 > Built with ❤️ using Next.js, PostgreSQL, and the Gmail API.
 
 
-
-
-
-
-
-
-# DOCKER
-Build and start the services:
-docker-compose build
-docker-compose up -d
-
-# Check logs if needed:
-docker-compose logs -f nextjs
