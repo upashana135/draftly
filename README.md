@@ -123,3 +123,14 @@ Pull requests and suggestions are welcome!
 
 
 
+
+
+
+
+# DOCKER
+Build and start the services:
+docker-compose build
+docker-compose up -d
+
+# Check logs if needed:
+docker-compose logs -f nextjs

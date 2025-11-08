@@ -1,0 +1,47 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    command: ["redis-server", "--protected-mode", "no"]
+    ports:
+      - "6379:6379"
+    restart: always
+
+  nextjs:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nextjs
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      # Use host.docker.internal to connect from container to your host’s PostgreSQL
+      DATABASE_URL: "postgresql://postgres:postgres@host.docker.internal:5432/draftly"
+      REDIS_URL: "redis://redis:6379"
+    depends_on:
+      - redis
+    restart: always
+    command: >
+      sh -c "npx prisma generate &&
+             npm run start"
+
+  worker:
+    build:
+      context: .
+      dockerfile: workers/Dockerfile
+    container_name: gmail-worker
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: "postgresql://postgres:postgres@host.docker.internal:5432/draftly"
+      REDIS_URL: "redis://redis:6379"
+    depends_on:
+      - redis
+    restart: always
+    command: >
+      sh -c "npx prisma generate &&
+             node workers/gmailWorker.js"

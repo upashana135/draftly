@@ -1,0 +1,58 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: draftly
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    command: ["redis-server", "--protected-mode", "no"]
+    ports:
+      - "6379:6379"
+    restart: always
+
+  nextjs:
+    build: .
+    container_name: draftly_nextjs
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: "postgresql://postgres:postgres@postgres:5432/draftly"
+      REDIS_URL: "redis://redis:6379"
+    depends_on:
+      - postgres
+      - redis
+    command: sh -c "./wait-for-postgres.sh postgres npx prisma generate && npx prisma db push && npm run start"
+    restart: always
+
+  worker:
+    build:
+      context: .
+      dockerfile: workers/Dockerfile
+    container_name: draftly_worker
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: "postgresql://postgres:postgres@postgres:5432/draftly"
+      REDIS_URL: "redis://redis:6379"
+    depends_on:
+      - postgres
+      - redis
+    command: sh -c "./wait-for-postgres.sh postgres npx prisma generate && npx prisma db push && node workers/gmailWorker.js"
+    restart: always
+
+volumes:
+  postgres_data:
